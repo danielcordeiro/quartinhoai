@@ -8,10 +8,10 @@ import {
 import { montaXLSX } from "./xlsx.js";
 
 // Aparece em Ajustes. Muda a cada publicação, para conferir no aparelho que subiu.
-const VERSAO = "1.0.0";
+const VERSAO = "1.1.0";
 const BASE = `${location.origin}${location.pathname}`;
 
-const estado = { id: null, dados: null, erro: null, busca: "", recemCriado: false };
+const estado = { id: null, dados: null, erro: null, busca: "", recemCriado: false, juntos: new Map() };
 
 // ---------------------------------------------------------- quartinhos do aparelho
 const CHAVE = "quartinho:casas";
@@ -40,7 +40,7 @@ function navegar() {
   const r = rota();
   window.scrollTo(0, 0);
   if (r.id && r.id !== estado.id) {
-    Object.assign(estado, { id: r.id, dados: null, erro: null, busca: "" });
+    Object.assign(estado, { id: r.id, dados: null, erro: null, busca: "", juntos: new Map() });
     recarregar();
   }
   if (!r.id) estado.id = estado.dados = null;
@@ -95,7 +95,9 @@ function topo(nome) {
       el("img", { src: "assets/logo.svg", alt: "", width: 34, height: 34 }),
       el("span", { class: "fita", text: "QuartinhoAí" }),
     ]),
-    nome && el("span", { class: "topo__nome", text: nome }),
+    nome && el("a", { class: "topo__nome", href: "#/", "aria-label": `${nome}. Trocar ou criar outro quartinho` }, [
+      el("span", { text: nome }), el("span", { "aria-hidden": "true", text: "⇄" }),
+    ]),
   ]);
 }
 
@@ -527,12 +529,15 @@ function telaAvisos() {
 
 // -------------------------------------------------------------------------- IA
 function telaIA() {
-  const url = `${window.QUARTINHO_CONFIG.SUPABASE_URL}/functions/v1/quartinho-mcp/${estado.dados.casa.api_token}`;
+  // uma chave por quartinho, em sequência: o servidor MCP junta todos numa conexão
+  const chaves = [estado.dados.casa.api_token, ...estado.juntos.values()].join("/");
+  const url = `${window.QUARTINHO_CONFIG.SUPABASE_URL}/functions/v1/quartinho-mcp/${chaves}`;
   const claude = `claude mcp add --transport http quartinhoai ${url}`;
   return [
     el("h1", { class: "fita", text: "IA" }),
     el("section", { class: "cartao" }, [
       el("h2", { text: "Conectar no Claude" }),
+      juntarQuartinhos(),
       el("ol", { class: "passos" }, [
         el("li", { text: "Copie a URL abaixo." }),
         el("li", { text: "No Claude: Customize → Connectors → Add custom connector." }),
@@ -560,7 +565,7 @@ function telaIA() {
     ]),
     el("section", { class: "cartao" }, [
       el("h2", { text: "Trocar a chave" }),
-      el("p", { text: "Desconecta todas as IAs. O link do quartinho continua o mesmo." }),
+      el("p", { text: "Desconecta este quartinho de todas as IAs. O link do app continua o mesmo." }),
       botao("Gerar chave nova", "btn--perigo", async () => {
         if (!confirm("Gerar uma chave nova? Os conectores atuais param até você colar a URL nova.")) return;
         await db.trocarToken(estado.id);
@@ -569,6 +574,31 @@ function telaIA() {
       }),
     ]),
   ];
+}
+
+/** Outros quartinhos deste aparelho que podem entrar na mesma conexão. */
+function juntarQuartinhos() {
+  const outros = lembrados().filter((c) => c.id !== estado.id);
+  if (!outros.length) {
+    return el("p", { class: "dica", text: "Tem mais de um quartinho? Abra o outro neste aparelho e ele aparece aqui, para usar os dois na mesma conexão." });
+  }
+  return el("fieldset", {}, [
+    el("legend", { text: "Juntar na mesma conexão" }),
+    ...outros.map((c) => el("label", { class: "marcar" }, [
+      el("input", { type: "checkbox", checked: estado.juntos.has(c.id), dataset: { foco: `j${c.id}` }, onChange: async (e) => {
+        const { checked } = e.target;
+        const casa = estado.id;
+        try {
+          const chave = checked && (await db.abrir(c.id)).casa.api_token;
+          if (casa !== estado.id) return;
+          if (checked) estado.juntos.set(c.id, chave); else estado.juntos.delete(c.id);
+        } catch (erro) { toast(`${c.nome}: ${erro.message}`, "erro"); }
+        desenhar();
+      } }),
+      c.nome,
+    ])),
+    el("p", { class: "dica", text: "Mudou a seleção? A URL muda junto: atualize no conector." }),
+  ]);
 }
 
 // --------------------------------------------------------------------- ajustes

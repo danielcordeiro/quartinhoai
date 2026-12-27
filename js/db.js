@@ -51,7 +51,7 @@ export const db = {
 // o Supabase, e a RPC lê o e-mail do token, nunca de um campo digitado.
 export const auth = {
   enviar: (email) => conferir(supabase.auth.signInWithOtp({
-    email, options: { emailRedirectTo: location.origin + location.pathname },
+    email, options: { emailRedirectTo: new URL(".", location.href).href },
   })),
   confirmar: (email, token) => conferir(supabase.auth.verifyOtp({ email, token, type: "email" })),
   sessao: async () => (await supabase.auth.getSession()).data.session,
