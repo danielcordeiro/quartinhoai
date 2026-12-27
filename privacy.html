@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1d4d3c" />
+  <title>QuartinhoAí: privacidade</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="index.html"><img src="assets/logo.svg" alt="" width="34" height="34" /><span class="fita">QuartinhoAí</span></a>
+  </header>
+  <main class="pagina inicio">
+    <article class="cartao prosa">
+      <h1>Privacidade</h1>
+      <h2>O que fica guardado</h2>
+      <ul>
+        <li>Os itens que você cadastra: nome, quantidade, onde fica, datas, preços e notas.</li>
+        <li>O nome do quartinho e o seu e-mail.</li>
+      </ul>
+      <h2>Para que serve o e-mail</h2>
+      <p>Só para recuperar o acesso se você perder o link. Não há newsletter e o endereço não é compartilhado.</p>
+      <h2>Quem consegue ver</h2>
+      <p>Quem tiver o link do quartinho entra e altera. A URL do conector de IA também dá acesso aos itens. Trate os dois como senha. Se um deles vazar, troque em Ajustes (link) ou em IA (chave): o antigo para na hora.</p>
+      <p>Ao conectar uma IA, o que ela consulta passa a ser tratado também pela empresa dela, conforme a política dessa empresa.</p>
+      <h2>Onde fica</h2>
+      <p>Num banco Postgres no Supabase. As tabelas não são expostas pela API: todo acesso passa por funções que conferem o dono.</p>
+      <h2>Apagar</h2>
+      <p>Em Ajustes, “Apagar este quartinho” remove itens, compras, categorias e e-mail, sem volta.</p>
+      <h2>Rastreamento</h2>
+      <p>Não há anúncio, cookie de rastreamento nem contagem de visitas.</p>
+      <a class="btn" href="index.html">Voltar</a>
+    </article>
+  </main>
+</body>
+</html>
