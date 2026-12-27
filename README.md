@@ -29,6 +29,8 @@ Na aba **IA** do app, copie a URL e cole no Claude em *Customize → Connectors 
 claude mcp add --transport http quartinhoai https://<projeto>.supabase.co/functions/v1/quartinho-mcp/qrt_…
 ```
 
+Para usar **mais de um quartinho** na mesma conexão, marque os outros na aba IA: a URL passa a levar uma chave por quartinho (`…/quartinho-mcp/qrt_casa/qrt_sitio`, até 10). As consultas trazem todos, separados por nome; para gravar, a IA informa o campo `quartinho`. Cada chave só abre o seu, e trocar uma não derruba as outras.
+
 | Ferramenta | Para quê |
 |---|---|
 | `contexto` | quantos há em cada categoria, locais em uso, avisos |
@@ -62,6 +64,7 @@ supabase/schema.sql                    tabelas, regras e RPCs do app
 supabase/api-ia.sql                    funções da IA e permissões
 supabase/functions/quartinho-mcp/      servidor MCP (Edge Function)
 supabase/checks.sql, testar.sh         testes do SQL
+tests/unit.mjs, tests/mcp.mjs          contas do app e servidor MCP
 ```
 
 ## Testar
@@ -69,6 +72,7 @@ supabase/checks.sql, testar.sh         testes do SQL
 ```sh
 npm test                              # contas do app
 PGPASSWORD=… npm run test:sql         # SQL num Postgres local; cria e derruba o banco quartinho_teste
+npm run test:mcp                      # MCP publicado (config.js): cria dois quartinhos de teste e apaga no fim
 ```
 
 Para abrir o app: qualquer servidor estático na raiz (`npx serve`). Ele fala com o Supabase de verdade.

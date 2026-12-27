@@ -1,11 +1,12 @@
 {
   "name": "quartinhoai",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "QuartinhoAí: inventário pessoal de pesca, despensa e cozinha, com conector MCP.",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node tests/unit.mjs",
+    "test:mcp": "node tests/mcp.mjs",
     "test:sql": "sh supabase/testar.sh"
   },
   "license": "MIT"
